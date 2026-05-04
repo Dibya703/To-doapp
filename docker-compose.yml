@@ -1,0 +1,56 @@
+services:
+  mysql-db:
+    image: mysql:8
+    container_name: mysql-db
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: tododb
+
+    ports:
+      - "3306:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - app-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  app:
+    build: .
+    container_name: flask-app
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"
+
+    environment:
+      DB_HOST: mysql-db
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: tododb
+
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+
+    networks:
+      - app-network
+
+    volumes:
+      - .:/myapp   # optional (for live changes)
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge

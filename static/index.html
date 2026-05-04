@@ -477,13 +477,17 @@
   }
 
   // ── Init ─────────────────────────────────────────────────────────────────
+  async function init() {
   try {
-   const res = await fetch(`${API}/todos`);
-   todos = await res.json();
-   render();
-} catch {
-  toast('Error loading tasks');
+    const res = await fetch(`${API}/todos`);
+    todos = await res.json();
+    render();
+  } catch {
+    toast('Error loading tasks');
+  }
 }
+
+init();
 </script>
 </body>
 </html>
